@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path of Light | Student Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ... existing styles ... */
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-light);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        /* Dashboard Layout (Shared with Parent Portal) */
+        body {
+            background-color: var(--bg-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dash-nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .dash-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            /* Primary color for student portal brand */
+        }
+
+        .dash-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dash-profile-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            /* Primary color for student profile */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(13, 148, 136, 0.3);
+        }
+
+        .logout-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logout-btn:hover {
+            color: #ef4444;
+        }
+
+        .dash-container {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar Navigation */
+        .dash-sidebar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow-md);
+            height: calc(100vh - 120px);
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            margin: 0 15px 12px 15px;
+            /* Add margin to separate them like buttons */
+            border-radius: 50px;
+            /* Make them pill-shaped */
+            background: white;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu li a i {
+            font-size: 1.2rem;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(13, 148, 136, 0.1);
+            color: var(--primary-color);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            color: white;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            box-shadow: 0 6px 12px rgba(13, 148, 136, 0.3);
+            transform: translateY(-2px);
+            border-color: transparent;
+        }
+
+        .sidebar-menu li a:hover i,
+        .sidebar-menu li a.active i {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        /* Removed the old active::before left line indicator as buttons are now distinct */
+        .sidebar-menu li a.active::before {
+            display: none;
+        }
+
+        /* Main Content Area */
+        .dash-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            color: white;
+            box-shadow: 0 10px 20px rgba(13, 148, 136, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        .welcome-card::after {
+            content: '\f19d';
+            /* Graduation Cap */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -10px;
+            bottom: -40px;
+            font-size: 10rem;
+            opacity: 0.1;
+            transform: rotate(-10deg);
+        }
+
+        .welcome-card h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Cards */
+        .content-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            animation: slideIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: var(--primary-color);
+        }
+
+        /* Info Cards (Assignments / General List) */
+        .assignment-list,
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .assignment-card,
+        .info-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .assignment-card:hover,
+        .info-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .assignment-info h3,
+        .info-details h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+            color: var(--text-main);
+        }
+
+        .assignment-info p,
+        .info-details p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-submitted {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .action-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+
+        .action-btn.primary {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .action-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Mobile Adjustments from Parent Dashboard */
+        @media (max-width: 900px) {
+            .dash-container {
+                grid-template-columns: 1fr;
+            }
+
+            .dash-sidebar {
+                height: auto;
+                position: static;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .sidebar-menu li {
+                flex: 0 0 auto;
+            }
+
+            .sidebar-menu li a::before {
+                width: 100%;
+                height: 3px;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                border-radius: 3px 3px 0 0;
+            }
+        }
+
+        /* Animated Arabic Greeting */
+        .arabic-greeting {
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            font-size: 2.8rem;
+            color: white;
+            text-align: right;
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: fadeInRight 1s ease-out forwards;
+            animation-delay: 0.3s;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Tabbed Views */
+        .content-section,
+        .welcome-card {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .welcome-card.active-tab,
+        .content-section.active-tab {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Dashboard Nav -->
+    <nav class="dash-nav">
+        <!-- ... existing nav ... -->
+        <a href="index.html" class="dash-brand">
+            <i class="fa-solid fa-graduation-cap"></i> Path of Light
+        </a>
+        <div class="dash-profile">
+            <span id="student-profile-name" style="font-weight: 600; font-size: 0.95rem;">Assalamu Alaikum,
+                Student</span>
+            <div class="dash-profile-img"><i class="fa-solid fa-user"></i></div>
+            <a href="index.html" class="logout-btn"><i class="fa-solid fa-power-off"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="dash-container">
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="active" onclick="switchTab(this, 'dashboard')"><i
+                            class="fa-solid fa-border-all"></i> Dashboard</a></li>
+                <li><a href="#assignments" onclick="switchTab(this, 'assignments')"><i
+                            class="fa-solid fa-pen-ruler"></i> Assignments</a></li>
+                <li><a href="#lectures" onclick="switchTab(this, 'lectures')"><i class="fa-solid fa-laptop-code"></i>
+                        Online Lectures</a></li>
+                <li><a href="#timetable" onclick="switchTab(this, 'timetable')"><i
+                            class="fa-solid fa-calendar-days"></i> Timetable</a></li>
+                <li><a href="#grades" onclick="switchTab(this, 'grades')"><i class="fa-solid fa-star"></i> Grades</a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-content">
+
+            <div class="welcome-card active-tab" id="dashboard-sec">
+                <div class="arabic-greeting">ٱلسَّلَامُ عَلَيْكُمْ</div>
+                <h1>Welcome back to your dashboard!</h1>
+                <p>You have 2 pending assignments and 1 new video lecture.</p>
+            </div>
+
+            <!-- Assignments Section -->
+            <section class="content-section" id="assignments-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-pen-ruler"></i> Recent Assignments</h2>
+                    <a href="#" style="color: var(--primary-color); font-size: 0.9rem; font-weight: 500;">View All</a>
+                </div>
+                <div class="assignment-list">
+                    <div class="assignment-card">
+                        <div class="assignment-info">
+                            <h3>Math Worksheet: Fractions</h3>
+                            <p><span>Due: Tomorrow, 11:59 PM</span> | <span>Subject: Mathematics</span></p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <span class="status-badge status-pending">Pending</span>
+                            <button class="action-btn">Submit</button>
+                        </div>
+                    </div>
+                    <div class="assignment-card">
+                        <div class="assignment-info">
+                            <h3>Seerah Essay: Life in Makkah</h3>
+                            <p><span>Due: Friday, 5:00 PM</span> | <span>Subject: Islamic Studies</span></p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <span class="status-badge status-pending">Pending</span>
+                            <button class="action-btn">Submit</button>
+                        </div>
+                    </div>
+                    <div class="assignment-card">
+                        <div class="assignment-info">
+                            <h3>Science Lab Report #3</h3>
+                            <p><span>Due: Completed</span> | <span>Subject: Science</span></p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <span class="status-badge status-submitted">Submitted</span>
+                            <button class="action-btn" style="opacity: 0.5; pointer-events: none;">Done</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Online Lectures Section -->
+            <section class="content-section" id="lectures-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-laptop-code"></i> Latest Online Lectures</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <!-- Updated Lecture cards styles to fit parent aesthetic while maintaining structure -->
+                    <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; display: flex; flex-direction: column;"
+                        onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.1)'"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'"
+                        onclick="openVideoModal('Chapter 4: Geometry Basics', 'https://www.w3schools.com/html/mov_bbb.mp4')">
+                        <div
+                            style="height: 140px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #3b82f6; font-size: 3rem;">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <div style="padding: 1.2rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">Chapter 4:
+                                Geometry Basics</h4>
+                            <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);"><i
+                                    class="fa-solid fa-tag" style="margin-right: 5px;"></i> Mathematics • <i
+                                    class="fa-regular fa-clock" style="margin-right: 5px; margin-left: 10px;"></i> 45
+                                mins</p>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; display: flex; flex-direction: column;"
+                        onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.1)'"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'"
+                        onclick="openVideoModal('Stories of the Prophets: Nuh (AS)', 'https://www.w3schools.com/html/mov_bbb.mp4')">
+                        <div
+                            style="height: 140px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: #10b981; font-size: 3rem;">
+                            <i class="fa-solid fa-book-quran"></i>
+                        </div>
+                        <div style="padding: 1.2rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">Stories of the
+                                Prophets: Nuh (AS)</h4>
+                            <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);"><i
+                                    class="fa-solid fa-tag" style="margin-right: 5px;"></i> Islamic Studies • <i
+                                    class="fa-regular fa-clock" style="margin-right: 5px; margin-left: 10px;"></i> 30
+                                mins</p>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; display: flex; flex-direction: column;"
+                        onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.1)'"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'"
+                        onclick="openVideoModal('States of Matter', 'https://www.w3schools.com/html/mov_bbb.mp4')">
+                        <div
+                            style="height: 140px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #8b5cf6; font-size: 3rem;">
+                            <i class="fa-solid fa-flask"></i>
+                        </div>
+                        <div style="padding: 1.2rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main);">States of
+                                Matter</h4>
+                            <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);"><i
+                                    class="fa-solid fa-tag" style="margin-right: 5px;"></i> Science • <i
+                                    class="fa-regular fa-clock" style="margin-right: 5px; margin-left: 10px;"></i> 40
+                                mins</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timetable Section -->
+            <section class="content-section" id="timetable-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-calendar-days"></i> Today's Timetable</h2>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Timetable Rows styled like Parent Result items -->
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: white;">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block; color: var(--text-main);">08:00 AM - 08:45
+                                AM</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Quran & Tajweed</span>
+                        </div>
+                        <div
+                            style="font-size: 0.95rem; font-weight: 600; color: var(--primary-color); background: rgba(13, 148, 136, 0.1); padding: 8px 15px; border-radius: 50px;">
+                            Room 101
+                        </div>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: white;">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block; color: var(--text-main);">08:50 AM - 09:35
+                                AM</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Mathematics</span>
+                        </div>
+                        <div
+                            style="font-size: 0.95rem; font-weight: 600; color: var(--primary-color); background: rgba(13, 148, 136, 0.1); padding: 8px 15px; border-radius: 50px;">
+                            Room 204
+                        </div>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: white;">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block; color: var(--text-main);">09:40 AM - 10:25
+                                AM</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">English Literature</span>
+                        </div>
+                        <div
+                            style="font-size: 0.95rem; font-weight: 600; color: var(--primary-color); background: rgba(13, 148, 136, 0.1); padding: 8px 15px; border-radius: 50px;">
+                            Room 205
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grades Section -->
+            <section class="content-section" id="grades-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-star"></i> Recent Grades</h2>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Result items styled identical to Parent results -->
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block; color: var(--text-main);">Science
+                                Mid-Term</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Date: Oct 15, 2026</span>
+                        </div>
+                        <div
+                            style="font-size: 1.3rem; font-weight: 700; color: var(--primary-color); background: rgba(13, 148, 136, 0.1); padding: 10px 15px; border-radius: var(--radius-md);">
+                            92%</div>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block; color: var(--text-main);">English
+                                Essay</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Date: Oct 10, 2026</span>
+                        </div>
+                        <div
+                            style="font-size: 1.3rem; font-weight: 700; color: var(--primary-color); background: rgba(13, 148, 136, 0.1); padding: 10px 15px; border-radius: var(--radius-md);">
+                            88%</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.2rem;">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block; color: var(--text-main);">Quran
+                                Memorization Test</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Date: Oct 05, 2026</span>
+                        </div>
+                        <div
+                            style="font-size: 1.3rem; font-weight: 700; color: #059669; background: rgba(5, 150, 105, 0.1); padding: 10px 15px; border-radius: var(--radius-md);">
+                            A+</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="videoTitle">Lecture Title</h2>
+                <button class="close-modal" onclick="closeVideoModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="video-container">
+                <video id="lectureVideo" controls controlsList="nodownload">
+                    <source src="" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple script for tab switching
+        function switchTab(el, tabName) {
+            // Remove active from all sidebar links
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            // Add active to clicked link
+            el.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.content-section, .welcome-card').forEach(sec => {
+                sec.classList.remove('active-tab');
+            });
+
+            // Show selected section
+            const activeSec = document.getElementById(tabName + '-sec');
+            if (activeSec) {
+                activeSec.classList.add('active-tab');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Video Modal Logic
+        const videoModal = document.getElementById('videoModal');
+        const videoTitle = document.getElementById('videoTitle');
+        const lectureVideo = document.getElementById('lectureVideo');
+
+        function openVideoModal(title, videoSrc) {
+            videoTitle.textContent = title;
+            lectureVideo.src = videoSrc;
+            videoModal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+            lectureVideo.play().catch(e => console.log("Autoplay prevented"));
+        }
+
+        function closeVideoModal() {
+            videoModal.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+            lectureVideo.pause();
+            lectureVideo.currentTime = 0; // Reset video
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            if (event.target === videoModal) {
+                closeVideoModal();
+            }
+        }
+
+        // Set Student Name
+        document.addEventListener('DOMContentLoaded', () => {
+            const studentName = localStorage.getItem('studentName');
+            if (studentName) {
+                document.getElementById('student-profile-name').textContent = `Assalamu Alaikum, ${studentName}`;
+            }
+        });
+    </script>
+</body>
+
+</html>

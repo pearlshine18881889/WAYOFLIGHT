@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path of Light | Parent Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ... existing styles ... */
+        body {
+            background-color: var(--bg-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation for Dashboards */
+        .dash-nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .dash-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .dash-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dash-profile-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);
+        }
+
+        .logout-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logout-btn:hover {
+            color: #ef4444;
+            /* Red for logout */
+        }
+
+        /* Dashboard Layout */
+        .dash-container {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar Navigation */
+        .dash-sidebar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow-md);
+            height: calc(100vh - 120px);
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            margin: 0 15px 12px 15px;
+            /* Add margin to separate them like buttons */
+            border-radius: 50px;
+            /* Make them pill-shaped */
+            background: white;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu li a i {
+            font-size: 1.2rem;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--secondary-color);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            color: white;
+            background: linear-gradient(135deg, var(--secondary-color), var(--secondary-hover));
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.3);
+            transform: translateY(-2px);
+            border-color: transparent;
+        }
+
+        .sidebar-menu li a:hover i,
+        .sidebar-menu li a.active i {
+            background: white;
+            color: var(--secondary-color);
+        }
+
+        /* Removed the old active::before left line indicator as buttons are now distinct */
+        .sidebar-menu li a.active::before {
+            display: none;
+        }
+
+        /* Main Content Area */
+        .dash-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, var(--secondary-color), var(--secondary-hover));
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            color: white;
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        .welcome-card::after {
+            content: '\f0c0';
+            /* Users */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -10px;
+            bottom: -40px;
+            font-size: 10rem;
+            opacity: 0.1;
+            transform: rotate(-10deg);
+        }
+
+        .welcome-card h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .student-selector {
+            margin-top: 1rem;
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 50px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-selector select {
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: inherit;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .student-selector select option {
+            color: var(--text-main);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Cards */
+        .content-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            animation: slideIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .content-section:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .content-section:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .content-section:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .content-section:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: var(--secondary-color);
+        }
+
+        /* Fee Bills & Notices */
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .info-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .info-card:hover {
+            border-color: var(--secondary-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .info-details h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-details p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-unpaid {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-new {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .action-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+
+        .action-btn.primary {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        .action-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Attendance Visuals */
+        .attendance-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-box .number {
+            font-size: 2.5rem;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            color: var(--secondary-color);
+        }
+
+        .stat-box .label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Results */
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--bg-color);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-score {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 10px 15px;
+            border-radius: var(--radius-md);
+        }
+
+        @media (max-width: 900px) {
+            .dash-container {
+                grid-template-columns: 1fr;
+            }
+
+            .dash-sidebar {
+                height: auto;
+                position: static;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .sidebar-menu li {
+                flex: 0 0 auto;
+            }
+
+            .sidebar-menu li a::before {
+                width: 100%;
+                height: 3px;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                border-radius: 3px 3px 0 0;
+            }
+
+            .attendance-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem;
+            position: relative;
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--text-main);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-header i {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Payment Options */
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pay-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pay-option:hover {
+            border-color: var(--secondary-color);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .pay-option i {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            width: 40px;
+            text-align: center;
+        }
+
+        .pay-option-details h4 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .pay-option-details p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Receipt Styles */
+        .receipt-card {
+            background: var(--bg-light);
+            border: 1px dashed var(--border-color);
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .receipt-row.total {
+            border-top: 2px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 1rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Animated Arabic Greeting */
+        .arabic-greeting {
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            font-size: 2.8rem;
+            color: white;
+            text-align: right;
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: fadeInRight 1s ease-out forwards;
+            animation-delay: 0.3s;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Tabbed Views */
+        .content-section,
+        .welcome-card {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .welcome-card.active-tab,
+        .content-section.active-tab {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Dashboard Nav -->
+    <nav class="dash-nav">
+        <!-- ... existing nav ... -->
+        <a href="index.html" class="dash-brand">
+            <i class="fa-solid fa-graduation-cap"></i> Path of Light
+        </a>
+        <div class="dash-profile">
+            <span id="parent-profile-name" style="font-weight: 600; font-size: 0.95rem;">Assalamu Alaikum, Parent</span>
+            <div class="dash-profile-img"><i class="fa-solid fa-user-group"></i></div>
+            <a href="index.html" class="logout-btn"><i class="fa-solid fa-power-off"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="dash-container">
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="active" onclick="switchTab(this, 'dashboard')"><i
+                            class="fa-solid fa-border-all"></i> Dashboard</a></li>
+                <li><a href="#fees" onclick="switchTab(this, 'fees')"><i class="fa-solid fa-file-invoice-dollar"></i>
+                        Fee Bills</a></li>
+                <li><a href="#attendance" onclick="switchTab(this, 'attendance')"><i
+                            class="fa-solid fa-clipboard-user"></i> Attendance</a></li>
+                <li><a href="#results" onclick="switchTab(this, 'results')"><i class="fa-solid fa-chart-line"></i>
+                        Results & Tracking</a></li>
+                <li><a href="#notices" onclick="switchTab(this, 'notices')"><i class="fa-solid fa-bullhorn"></i>
+                        Notices</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-content">
+
+            <div class="welcome-card active-tab" id="dashboard-sec">
+                <div class="arabic-greeting">ٱلسَّلَامُ عَلَيْكُمْ</div>
+                <h1>Welcome back to your dashboard!</h1>
+                <p>Monitor your child's academic progress, attendance, and fee status seamlessly.</p>
+                <div class="student-selector">
+                    <i class="fa-solid fa-children"></i>
+                    <select>
+                        <option>Ahmad (Grade 5)</option>
+                        <option>Fatima (Grade 3)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fee Bills Section -->
+            <section class="content-section" id="fees-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-file-invoice-dollar"></i> Fee Bills</h2>
+                    <a href="#" style="color: var(--secondary-color); font-size: 0.9rem; font-weight: 500;">View
+                        History</a>
+                </div>
+                <div class="info-list">
+                    <div class="info-card">
+                        <div class="info-details">
+                            <h3>Tuition Fee - October 2026</h3>
+                            <p><span>Due Date: Oct 10, 2026</span> | <span>Amount: $250</span></p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <span class="status-badge status-pending">Unpaid</span>
+                            <!-- Updated Button -->
+                            <button class="action-btn primary" onclick="openModal('paymentModal')"><i
+                                    class="fa-solid fa-credit-card"></i> Pay Now</button>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-details">
+                            <h3>Tuition Fee - September 2026</h3>
+                            <p><span>Paid On: Sep 05, 2026</span> | <span>Amount: $250</span></p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <span class="status-badge status-paid">Paid</span>
+                            <!-- Updated Button -->
+                            <button class="action-btn" onclick="openModal('receiptModal')"><i
+                                    class="fa-solid fa-download"></i> Receipt</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Section -->
+            <section class="content-section" id="attendance-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-clipboard-user"></i> Attendance Overview</h2>
+                </div>
+                <div class="attendance-stats">
+                    <div class="stat-box">
+                        <div class="number">95%</div>
+                        <div class="label">Overall Attendance</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" style="color:#059669;">42</div>
+                        <div class="label">Days Present</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" style="color:#ef4444;">2</div>
+                        <div class="label">Days Absent</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.9rem;"><i class="fa-solid fa-circle-info"
+                        style="color: var(--secondary-color);"></i> Ahmad has been present for the last 15 consecutive
+                    days. Excellent!</p>
+            </section>
+
+            <!-- Results Section -->
+            <section class="content-section" id="results-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-chart-line"></i> Results & Academic Tracking</h2>
+                </div>
+                <div>
+                    <div class="result-item">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block;">Mid-Term Evaluation (Fall 2026)</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Overall Teacher Remark: "Ahmad
+                                shows great enthusiasm in class."</span>
+                        </div>
+                        <div class="result-score">A-</div>
+                    </div>
+                    <div class="result-item">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block;">Mathematics Assignment #4</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Topic: Fractions &
+                                Decimals</span>
+                        </div>
+                        <div class="result-score">90%</div>
+                    </div>
+                    <div class="result-item">
+                        <div>
+                            <strong style="font-size: 1.1rem; display: block;">Quran Recitation Test</strong>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Juz 30 (Amma) - Fluent recitation
+                                observed.</span>
+                        </div>
+                        <div class="result-score">Excellent</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notices Section -->
+            <section class="content-section" id="notices-sec">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-bullhorn"></i> Important Notices</h2>
+                </div>
+                <div class="info-list">
+                    <div class="info-card">
+                        <div class="info-details">
+                            <h3><span class="status-badge status-pending" style="margin-right: 10px;">New</span>Upcoming
+                                Parent-Teacher Meeting</h3>
+                            <p style="margin-top: 5px;">A friendly reminder for the PTM scheduled on Friday, October
+                                20th. Please book your time slot.</p>
+                            <span
+                                style="display: block; margin-top: 8px; font-size: 0.8rem; color: var(--text-muted);">Posted
+                                by Administration • 2 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-details">
+                            <h3>Winter Uniform Change</h3>
+                            <p style="margin-top: 5px;">Starting November 1st, all students must wear the standard
+                                winter uniform.</p>
+                            <span
+                                style="display: block; margin-top: 8px; font-size: 0.8rem; color: var(--text-muted);">Posted
+                                by Principal's Office • 2 days ago</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('paymentModal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-wallet"></i>
+                <h2>Select Payment Method</h2>
+                <p style="color: var(--text-muted);">Choose how you want to pay the tuition fee of $250.</p>
+            </div>
+            <div class="payment-options">
+                <div class="pay-option" onclick="processPayment(this)">
+                    <i class="fa-brands fa-cc-visa" style="color: #1a1f71;"></i>
+                    <div class="pay-option-details">
+                        <h4>Credit/Debit Card</h4>
+                        <p>Pay instantly using Visa or Mastercard</p>
+                    </div>
+                </div>
+                <div class="pay-option" onclick="processPayment(this)">
+                    <i class="fa-solid fa-building-columns" style="color: #0d9488;"></i>
+                    <div class="pay-option-details">
+                        <h4>Bank Transfer</h4>
+                        <p>Direct transfer from your bank account</p>
+                    </div>
+                </div>
+                <div class="pay-option" onclick="processPayment(this)">
+                    <i class="fa-solid fa-mobile-screen" style="color: #ec4899;"></i>
+                    <div class="pay-option-details">
+                        <h4>Mobile Wallet (JazzCash/EasyPaisa)</h4>
+                        <p>Quick payment via mobile app</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('receiptModal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-file-invoice" style="color: #059669;"></i>
+                <h2>Payment Receipt</h2>
+                <p style="color: var(--text-muted);">Receipt #REC-2026-0945</p>
+            </div>
+
+            <div class="receipt-card">
+                <div class="receipt-row">
+                    <span>Date Paid:</span>
+                    <span style="font-weight: 500;">Sep 05, 2026</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Student:</span>
+                    <span style="font-weight: 500;">Ahmad (Grade 5)</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Payment Method:</span>
+                    <span style="font-weight: 500;">Credit Card (**** 1234)</span>
+                </div>
+                <div class="receipt-row" style="margin-top: 1.5rem;">
+                    <span>Tuition Fee (Monthly)</span>
+                    <span>$200.00</span>
+                </div>
+                <div class="receipt-row">
+                    <span>Lab Charges</span>
+                    <span>$50.00</span>
+                </div>
+                <div class="receipt-row total">
+                    <span>Total Paid</span>
+                    <span style="color: var(--secondary-color);">$250.00</span>
+                </div>
+            </div>
+
+            <button class="action-btn primary" style="width: 100%; padding: 12px; font-size: 1.1rem;"
+                onclick="downloadReceipt()">
+                <i class="fa-solid fa-print"></i> Download / Print
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(el, tabName) {
+            // Remove active from all sidebar links
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            // Add active to clicked link
+            el.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.content-section, .welcome-card').forEach(sec => {
+                sec.classList.remove('active-tab');
+            });
+
+            // Show selected section
+            const activeSec = document.getElementById(tabName + '-sec');
+            if (activeSec) {
+                activeSec.classList.add('active-tab');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Modal Logic
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function processPayment(element) {
+            // Simple visual feedback before "processing"
+            const originalHTML = element.innerHTML;
+            element.innerHTML = '<div style="width:100%; text-align:center; padding: 10px;"><i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--secondary-color);"></i></div>';
+
+            setTimeout(() => {
+                closeModal('paymentModal');
+                alert('Payment Processing Simulation Complete! In a real app, this would redirect to a payment gateway.');
+                element.innerHTML = originalHTML; // Reset
+            }, 1000);
+        }
+
+        function downloadReceipt() {
+            alert('Downloading Receipt PDF...');
+        }
+
+        // Set Parent Name
+        document.addEventListener('DOMContentLoaded', () => {
+            const parentName = localStorage.getItem('parentName');
+            if (parentName) {
+                document.getElementById('parent-profile-name').textContent = `Assalamu Alaikum, ${parentName}`;
+            }
+        });
+    </script>
+</body>
+
+</html>
